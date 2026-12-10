@@ -1,154 +1,110 @@
-const params = new URLSearchParams(window.location.search);
 
-const productId = params.get("product_id");
-const initialQuantity = Number(params.get("quantity")) || 1;
+const searchButton = document.getElementById("search-orders");
+const emailInput = document.getElementById("order-email");
+const message = document.getElementById("orders-message");
+const ordersList = document.getElementById("orders-list");
 
-let selectedProduct = null;
+searchButton.addEventListener("click", fetchMyOrders);
 
-async function loadOrderDetails() {
+async function fetchMyOrders() {
 
-    const message = document.getElementById("order-message");
+    const email = emailInput.value.trim();
 
-    if (!productId || !/^\d+$/.test(productId)) {
-        message.textContent = "Invalid product. Please select a product first.";
-        document.getElementById("order-form").style.display = "none";
+    ordersList.innerHTML = "";
+    message.textContent = "";
+
+    if (!email) {
+        message.textContent = "Please enter your email address.";
         return;
     }
 
-    const { data, error } = await supabaseClient
-        .from("products")
-        .select("*")
-        .eq("id", productId)
-        .single();
+    searchButton.disabled = true;
+    searchButton.textContent = "Searching...";
 
-    if (error || !data) {
-        message.textContent = "Unable to load product details.";
-        document.getElementById("order-form").style.display = "none";
-        return;
-    }
+    try {
 
-    selectedProduct = data;
-
-    document.getElementById("product-name").textContent =
-        data.name;
-
-    document.getElementById("product-price").textContent =
-        "Price: ₹" + Number(data.price).toLocaleString("en-IN");
-
-    const quantityInput = document.getElementById("quantity");
-
-    quantityInput.max = data.stock;
-    quantityInput.value = Math.min(
-        Math.max(initialQuantity, 1),
-        data.stock
-    );
-
-    if (data.stock < 1) {
-        message.textContent = "Sorry, this product is out of stock.";
-        document.getElementById("order-form").style.display = "none";
-        return;
-    }
-
-    updateTotal();
-
-}
-
-function updateTotal() {
-
-    if (!selectedProduct) return;
-
-    const quantity = Number(
-        document.getElementById("quantity").value
-    );
-
-    const total = selectedProduct.price * quantity;
-
-    document.getElementById("total-price").textContent =
-        "Total: ₹" + total.toLocaleString("en-IN");
-}
-
-document.getElementById("quantity").addEventListener(
-    "input",
-    updateTotal
-);
-
-document.getElementById("order-form").addEventListener(
-    "submit",
-    async function(event) {
-
-        event.preventDefault();
-
-        if (!selectedProduct) return;
-
-        const customerName =
-            document.getElementById("customer-name").value.trim();
-
-        const email =
-            document.getElementById("email").value.trim();
-
-        const address =
-            document.getElementById("address").value.trim();
-
-        const quantity =
-            Number(document.getElementById("quantity").value);
-
-        const message =
-            document.getElementById("order-message");
-
-        const button =
-            document.getElementById("place-order");
-
-        if (!customerName || !email || !address) {
-            message.textContent = "Please fill in all details.";
-            return;
-        }
-
-        if (!Number.isInteger(quantity) ||
-            quantity < 1 ||
-            quantity > selectedProduct.stock) {
-
-            message.textContent = "Please enter a valid quantity.";
-            return;
-        }
-
-        const totalPrice = selectedProduct.price * quantity;
-
-        button.disabled = true;
-        button.textContent = "Placing Order...";
-
-        const { error } = await supabaseClient
+        const { data: orders, error } = await supabaseClient
             .from("orders")
-            .insert([
-                {
-                    customer_name: customerName,
-                    email: email,
-                    address: address,
-                    product_id: selectedProduct.id,
-                    quantity: quantity,
-                    total_price: totalPrice
-                }
-            ]);
+            .select("*")
+            .ilike("email", email)
+            .order("created_at", { ascending: false });
 
         if (error) {
+            throw error;
+        }
 
-            console.error(error);
-            message.textContent = "Order failed. Please try again.";
-
-            button.disabled = false;
-            button.textContent = "Place Order";
-
+        if (!orders || orders.length === 0) {
+            message.textContent = "No orders found for this email.";
             return;
         }
 
+        const productIds = [
+            ...new Set(orders.map(order => order.product_id))
+        ];
+
+        const { data: products, error: productError } =
+            await supabaseClient
+                .from("products")
+                .select("id, name")
+                .in("id", productIds);
+
+        if (productError) {
+            throw productError;
+        }
+
+        const productMap = {};
+
+        products.forEach(product => {
+            productMap[product.id] = product.name;
+        });
+
         message.textContent =
-            "Your order has been placed successfully!";
+            `Found ${orders.length} order(s)!`;
 
-        document.getElementById("order-form").reset();
-        button.textContent = "Order Placed";
+        orders.forEach(order => {
 
-        document.getElementById("order-form").style.display = "none";
+            const productName =
+                productMap[order.product_id] || "Product unavailable";
+
+            const orderDate = new Date(order.created_at)
+                .toLocaleString("en-IN");
+
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = `Order #${order.id}`;
+
+            const details = [
+                `Product: ${productName}`,
+                `Quantity: ${order.quantity}`,
+                `Total: ₹${Number(order.total_price).toLocaleString("en-IN")}`,
+                `Order Date: ${orderDate}`
+            ];
+
+            card.appendChild(heading);
+
+            details.forEach(detail => {
+                const paragraph = document.createElement("p");
+                paragraph.textContent = detail;
+                card.appendChild(paragraph);
+            });
+
+            ordersList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Error fetching orders:", error);
+
+        message.textContent =
+            "Unable to load orders. Please try again.";
+
+    } finally {
+
+        searchButton.disabled = false;
+        searchButton.textContent = "Find My Orders";
 
     }
-);
-
-document.addEventListener("DOMContentLoaded", loadOrderDetails);
+}

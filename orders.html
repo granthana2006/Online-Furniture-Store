@@ -4,68 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Place Order | FurniNest</title>
+    <title>My Orders | FurniNest</title>
     <link rel="stylesheet" href="css/style.css">
 
     <style>
-        .order-container {
-            max-width: 650px;
+        .my-orders-container {
+            max-width: 900px;
             margin: 45px auto;
-            padding: 30px;
+            padding: 25px;
+        }
+
+        .my-orders-container h2 {
+            text-align: center;
+            color: #795548;
+            margin-bottom: 25px;
+        }
+
+        .lookup-box {
             background: white;
+            padding: 25px;
             border-radius: 12px;
             box-shadow: 0 3px 15px rgba(0,0,0,0.08);
-        }
-
-        .order-container h2 {
-            text-align: center;
             margin-bottom: 25px;
-            color: #795548;
         }
 
-        .order-container label {
+        .lookup-box label {
             display: block;
-            margin-top: 15px;
             font-weight: bold;
+            margin-bottom: 10px;
         }
 
-        .order-container input,
-        .order-container textarea {
+        .lookup-box input {
             width: 100%;
             padding: 12px;
-            margin-top: 7px;
             border: 1px solid #ccc;
             border-radius: 5px;
-            font-size: 15px;
+            box-sizing: border-box;
         }
 
-        .order-container button {
+        .lookup-box button {
             width: 100%;
-            margin-top: 25px;
-            padding: 14px;
+            padding: 13px;
+            margin-top: 15px;
             background: #795548;
             color: white;
             border: none;
             border-radius: 5px;
-            font-size: 16px;
             cursor: pointer;
         }
 
-        .order-container button:hover {
+        .lookup-box button:hover {
             background: #5d4037;
         }
 
-        #order-message {
-            margin-top: 20px;
+        .order-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .order-card h3 {
+            color: #795548;
+            margin-top: 0;
+        }
+
+        .order-card p {
+            margin: 9px 0;
+        }
+
+        #orders-message {
             text-align: center;
+            margin: 20px 0;
             font-weight: bold;
         }
 
-        .order-summary {
-            background: #faf8f5;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+        #orders-list {
+            margin-top: 25px;
         }
     </style>
 </head>
@@ -75,46 +91,42 @@
     <header>
         <nav class="navbar">
             <h1 class="logo">FurniNest</h1>
+
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="products.html">Shop</a></li>
-                <li><a href="orders.html">My Orders</a></li>
+                <li><a href="orders.html">Place Order</a></li>
+                <li><a href="my-orders.html">My Orders</a></li>
             </ul>
         </nav>
     </header>
 
-    <main class="order-container">
+    <main class="my-orders-container">
 
-        <h2>Place Your Order</h2>
+        <h2>My Orders</h2>
 
-        <div class="order-summary">
-            <h3>Order Summary</h3>
-            <p id="product-name">Loading product...</p>
-            <p id="product-price"></p>
-            <p id="total-price"></p>
-        </div>
+        <div class="lookup-box">
 
-        <form id="order-form">
+            <label for="order-email">
+                Enter your order email address
+            </label>
 
-            <label for="customer-name">Full Name</label>
-            <input type="text" id="customer-name" required>
+            <input
+                type="email"
+                id="order-email"
+                placeholder="Enter your email"
+                required
+            >
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email" required>
-
-            <label for="address">Delivery Address</label>
-            <textarea id="address" rows="4" required></textarea>
-
-            <label for="quantity">Quantity</label>
-            <input type="number" id="quantity" min="1" value="1" required>
-
-            <button type="submit" id="place-order">
-                Place Order
+            <button type="button" id="search-orders">
+                Find My Orders
             </button>
 
-        </form>
+        </div>
 
-        <p id="order-message"></p>
+        <p id="orders-message"></p>
+
+        <div id="orders-list"></div>
 
     </main>
 
@@ -126,7 +138,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
-    <script src="js/orders.js"></script>
+    <script src="js/my-orders.js"></script>
 
 </body>
 </html>
