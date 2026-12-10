@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurniNest | Online Furniture Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <h1 class="logo">FurniNest</h1>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Shop</a></li>
+                <li><a href="#categories">Categories</a></li>
+                <li><a href="orders.html">My Orders</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Make Your Home Beautiful</h2>
+            <p>Discover stylish and comfortable furniture
+               designed for your home.</p>
+            <a href="products.html" class="btn">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        <h2>Shop By Category</h2>
+
+        <div class="category-container">
+
+            <div class="category-card">
+                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc"
+                     alt="Living Room Furniture">
+                <h3>Living Room</h3>
+                <a href="products.html">Explore</a>
+            </div>
+
+            <div class="category-card">
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"
+                     alt="Bedroom Furniture">
+                <h3>Bedroom</h3>
+                <a href="products.html">Explore</a>
+            </div>
+
+            <div class="category-card">
+                <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200"
+                     alt="Dining Furniture">
+                <h3>Dining Room</h3>
+                <a href="products.html">Explore</a>
+            </div>
+
+            <div class="category-card">
+                <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72"
+                     alt="Office Furniture">
+                <h3>Office</h3>
+                <a href="products.html">Explore</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured">
+        <h2>Featured Furniture</h2>
+        <div id="featured-products" class="product-container">
+            <p>Loading products...</p>
+        </div>
+
+        <a href="products.html" class="btn">View All Products</a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h3>FurniNest</h3>
+        <p>Making every home beautiful and comfortable.</p>
+        <p>&copy; 2026 FurniNest. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/home.js"></script>
+
+</body>
+</html>
